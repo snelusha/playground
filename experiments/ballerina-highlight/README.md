@@ -29,7 +29,7 @@ Deliverables:
 - Ballerina keyword and primitive-type spellings; booleans and null.
 - ASCII identifier boundaries: `check` colors, `checkResult2` does not.
 - Double-quoted ASCII strings, escaped quotes and escaped backslashes.
-- `//` comments, including quotes and keywords within them.
+- `//` comments and `#` documentation lines, including quotes, backticks, function names, and keywords within them. Documentation is uniformly comment-colored; GitHub's separately styled `+ name -` / `+ return -` labels and inline documentation markup are not reproduced.
 - Decimal digit runs and basic operator characters.
 - ASCII function names before `(` (including intervening spaces): `io:println()`, `obj.method()`, and `function main()`. Strings/comments and classified keywords retain their own colors.
 - One glyph per character with the base font's fixed advance; no word ligatures.
@@ -49,7 +49,7 @@ This is hand-authored lexical behavior, **not** a generic compiler for TextMate 
 - **ASCII and spaces only for state propagation.** A tab, non-ASCII character, fallback font, or shaping-run split can interrupt a string/comment. For example, `// café check` can incorrectly color `check` as a keyword. This failure is recorded in a test rather than hidden.
 - Non-ASCII identifier glyphs are considered for simple keyword boundaries, but Unicode/escaped identifiers are not fully supported.
 - **No context across separately shaped runs.** The demo disables soft wrapping (`wrap="off"`) and scrolls horizontally. This reduces, but does not eliminate, browser shaping boundaries. It does not make multiline constructs work.
-- Templates, XML, regex, `#` documentation, and full numeric syntax (hexadecimal, exponents, fractional punctuation, suffixes) are not implemented.
+- Templates, XML, regex, rich formatting inside `#` documentation, and full numeric syntax (hexadecimal, exponents, fractional punctuation, suffixes) are not implemented.
 - Keywords and function names are classified lexically, not according to parser/semantic context. An ASCII identifier before `(` is treated as a function name; this is not full call/declaration analysis. Module qualifiers remain ordinary foreground text.
 - Color-font support and shaping behavior differ between applications. Only Chromium was browser-tested for this prototype; Safari, Firefox, and installed desktop usage remain unverified.
 - Incorrect or incomplete code may produce misleading colors. This cannot validate Ballerina code.
@@ -82,7 +82,7 @@ Editing regression (Chromium):
 bun experiments/ballerina-highlight/test-editing.mjs
 ```
 
-This compares pixels between native keystrokes and a freshly created textarea containing identical text. It covers typing each character, backspacing, changing quotes/comment openers in the middle, identifier boundaries, function-call parentheses and spacing, escaping, multiline edits, and undo/redo. The original font fails at `strin`; the corrected font passes. Only the caret and non-text chrome are excluded from comparison. This establishes consistency with fresh shaping, not correctness of every Ballerina construct; the separate shaping tests check expected token roles.
+This compares pixels between native keystrokes and a freshly created textarea containing identical text. It covers typing each character, backspacing, changing quotes/comment/documentation openers in the middle, identifier boundaries, function-call parentheses and spacing, escaping, multiline edits, and undo/redo. The original font fails at `strin`; the corrected font passes. Only the caret and non-text chrome are excluded from comparison. This establishes consistency with fresh shaping, not correctness of every Ballerina construct; the separate shaping tests check expected token roles.
 
 Some color transitions are intentional: typing `in` and then extending it to `int` changes a keyword into a type. The regression targets history-dependent rendering of **identical text**, not those legitimate changes.
 
@@ -91,6 +91,7 @@ Some color transitions are intentional: typing `in` and then extending it to `in
 - [JetBrains Mono 2.304](https://github.com/JetBrains/JetBrainsMono/tree/v2.304), [original Regular TTF](https://github.com/JetBrains/JetBrainsMono/blob/v2.304/fonts/ttf/JetBrainsMono-Regular.ttf). Distributed under the SIL OFL 1.1 in `vendor/OFL.txt`. The derivative is renamed **Ballerina Highlight Prototype**, preserves original copyright/license name records, and is distributed under the same OFL. Ship the OFL with either generated font.
 - [Official Ballerina highlighting grammar](https://github.com/ballerina-platform/ballerina-grammar/blob/master/syntaxes/ballerina.tmLanguage): reference only, not compiled or copied into this build.
 - [Ballerina lexer terminal spellings](https://github.com/ballerina-platform/ballerina-lang/blob/master/compiler/ballerina-parser/src/main/java/io/ballerina/compiler/internal/parser/LexerTerminals.java): reference for the curated keyword/type lists. The snapshot lists in `build.py` exclude BFM-only terminals; not a promise of completeness for every Ballerina version.
+- [`cli/templates/lib.bal` on GitHub](https://github.com/ballerina-nutcracker/ballerina/blob/main/cli/templates/lib.bal): documentation regression example supplied by the user and stored in `fixtures/documentation.bal`. Browser smoke checks save `documentation.png` for visual review. Its backtick string template remains outside the supported syntax; the regression covers the documentation lines, not full-file parity with GitHub. GitHub's current live colors also differ from the pinned Shiki `github-light` palette used here.
 - [Ballerina specification](https://github.com/ballerina-platform/ballerina-spec/blob/master/lang/spec.html): lexical behavior reference.
 
 ## Prototype checklist

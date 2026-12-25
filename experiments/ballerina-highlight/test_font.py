@@ -65,6 +65,29 @@ class FontTests(unittest.TestCase):
     def test_comments_override_everything(self):
         self.assertRole('// public "check" 123 + true', "comment")
 
+    def test_documentation_lines_suppress_code_colors(self):
+        lines = (ROOT / 'fixtures/documentation.bal').read_text().splitlines()
+        for line in lines[:4]:
+            with self.subTest(line=line):
+                self.assertRole(line, 'comment')
+        self.assertRole('# io:println() 42 true // "hello"', 'comment')
+        self.assertEqual(self.shape('    # return string'),
+                         ['plain'] * 4 + ['comment'] * 15)
+
+    def test_documentation_marker_inside_string_is_not_a_comment(self):
+        text = '"# return string"'
+        self.assertEqual(self.shape(text), ['str'] * (len(text) - 1) + ['end'])
+        self.assertEqual(self.shape(text + ' check')[-5:], ['kw'] * 5)
+
+    def test_documentation_does_not_leak_into_following_code(self):
+        buffer = hb.Buffer()
+        buffer.add_str('# return string\npublic function hello() {}')
+        buffer.guess_segment_properties()
+        hb.shape(self.font, buffer)
+        names = [self.order[i.codepoint] for i in buffer.glyph_infos]
+        self.assertTrue(all(name.endswith('.kw') for name in names[16:22]))
+        self.assertTrue(all(name.endswith('.func') for name in names[32:37]))
+
     def test_string_suppresses_comment_and_keyword(self):
         text = '"public // check 42"'
         self.assertEqual(self.shape(text), ["str"] * (len(text) - 1) + ["end"])

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
@@ -48,6 +48,17 @@ try {
 		),
 		"The page should fit the mobile viewport",
 	);
+	await page.setViewportSize({ width: 1200, height: 1000 });
+	const documentation = await readFile(
+		new URL("./fixtures/documentation.bal", import.meta.url),
+		"utf8",
+	);
+	await editor.fill(documentation);
+	assert.equal(await editor.inputValue(), documentation);
+	await page.screenshot({
+		path: join(output, "documentation.png"),
+		fullPage: true,
+	});
 	assert.deepEqual(errors, []);
 	console.log(`Browser smoke checks passed. Screenshots: ${output}`);
 } finally {

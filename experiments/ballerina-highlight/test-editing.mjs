@@ -77,6 +77,15 @@ try {
 		await editor.press("Backspace");
 		await assertFreshRendering("backspace function call");
 	}
+	const documentation = '# + return - "hello" as string';
+	for (const character of documentation) {
+		await editor.pressSequentially(character);
+		await assertFreshRendering("type documentation");
+	}
+	for (let i = 0; i < documentation.length; i++) {
+		await editor.press("Backspace");
+		await assertFreshRendering("backspace documentation");
+	}
 	for (const [source, start, end, replacement] of [
 		['string s = "check return";', 11, 12, ""],
 		['string s = check return";', 11, 11, '"'],
@@ -87,6 +96,8 @@ try {
 		["io:println()", 10, 11, ""],
 		["io:println", 10, 10, "("],
 		["io:println ()", 10, 10, "  "],
+		["# return string\npublic function hello() {}", 0, 1, ""],
+		[" return string\npublic function hello() {}", 0, 0, "#"],
 		['string s = "a"; check value;', 13, 13, "\\"],
 	]) {
 		await editor.fill(source);

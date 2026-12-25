@@ -46,8 +46,8 @@ def build():
     font["COLR"] = buildCOLR(layers, version=0)
     font["CPAL"] = buildCPAL([[tuple(int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1.0,) for c in COLORS]])
     # Preserve upstream copyright/license records, but rename the derivative.
-    names = {1: "Ballerina Highlight Prototype", 2: "Regular", 3: "BallerinaHighlightPrototype-0.3",
-             4: "Ballerina Highlight Prototype Regular", 5: "Version 0.3; based on JetBrains Mono 2.304",
+    names = {1: "Ballerina Highlight Prototype", 2: "Regular", 3: "BallerinaHighlightPrototype-0.4",
+             4: "Ballerina Highlight Prototype Regular", 5: "Version 0.4; based on JetBrains Mono 2.304",
              6: "BallerinaHighlightPrototype-Regular",
              16: "Ballerina Highlight Prototype", 17: "Regular"}
     for record in font["name"].names:
@@ -85,6 +85,7 @@ def build():
       sub @str {q}' lookup to_end;
       sub @str @base' lookup to_str;
       sub {slash}' lookup to_comment {slash};
+      sub {glyph('#')}' lookup to_comment;
       sub {q}' lookup to_str;
     }} lexical;""")
     for role, words in (("kw", KEYWORDS), ("type", TYPES), ("const", CONSTANTS)):
