@@ -67,9 +67,15 @@ class FontTests(unittest.TestCase):
 
     def test_documentation_lines_suppress_code_colors(self):
         lines = (ROOT / 'fixtures/documentation.bal').read_text().splitlines()
-        for line in lines[:4]:
+        for line in lines[:2]:
             with self.subTest(line=line):
                 self.assertRole(line, 'comment')
+        for line in lines[2:4]:
+            with self.subTest(line=line):
+                description = line.index(' - ') + 3
+                roles = self.shape(line)
+                self.assertEqual(roles[description:], ['comment'] * (len(line) - description))
+                self.assertTrue(set(roles[:description]) <= {'comment', 'doclabel', 'docpunct'})
         self.assertRole('# io:println() 42 true // "hello"', 'comment')
         self.assertEqual(self.shape('    # return string'),
                          ['plain'] * 4 + ['comment'] * 15)
@@ -140,12 +146,18 @@ class FontTests(unittest.TestCase):
             'p.str': (3, 47, 98),
             'p.comment': (106, 115, 125),
             'one.num': (0, 92, 197),
+            'backslash.esc': (0, 92, 197),
+            'plus.docpunct': (215, 58, 73),
         }.items():
             with self.subTest(glyph=glyph):
                 self.assertIn(glyph, self.tt['COLR'].ColorLayers)
                 index = self.tt['COLR'].ColorLayers[glyph][0].colorID
                 color = self.tt['CPAL'].palettes[0][index]
                 self.assertEqual((color.red, color.green, color.blue), rgb)
+
+    def test_documentation_labels_and_overflow_use_foreground(self):
+        for glyph in ('n.doclabel', 'r.overflow'):
+            self.assertEqual(self.tt['COLR'].ColorLayers[glyph][0].colorID, 0xFFFF)
 
     def test_ascii_comment_length(self):
         self.assertRole("// " + "check " * 500, "comment")

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noTemplateCurlyInString: Fixtures contain literal Ballerina interpolation, not JavaScript interpolation.
 import assert from "node:assert/strict";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -86,6 +87,18 @@ try {
 		await editor.press("Backspace");
 		await assertFreshRendering("backspace documentation");
 	}
+	for (const snippet of ["`${f(1e-2)}`", String.raw`"\u{41}"`, "0x1.fp+2"]) {
+		for (const character of snippet) {
+			await editor.pressSequentially(character);
+			await assertFreshRendering("type template, escape, or numeric literal");
+		}
+		for (let i = 0; i < snippet.length; i++) {
+			await editor.press("Backspace");
+			await assertFreshRendering(
+				"backspace template, escape, or numeric literal",
+			);
+		}
+	}
 	for (const [source, start, end, replacement] of [
 		['string s = "check return";', 11, 12, ""],
 		['string s = check return";', 11, 11, '"'],
@@ -108,6 +121,29 @@ try {
 		if (replacement) await editor.pressSequentially(replacement);
 		else await editor.press("Backspace");
 		await assertFreshRendering("edit in middle");
+	}
+	for (const [source, needle, replacement] of [
+		["string s = `Hello ${name}`;", "${", ""],
+		["string s = `Hello $name}`;", "$", "${"],
+		['string s = `${f("}")} rest`;', '"}"', '"x"'],
+		["string s = `${{value: 1}.value} rest`;", "{value: 1}", "name"],
+		["string s = `${string `nested ${name}`} rest`;", "${name}", "plain"],
+		["# + name - return string", "+", ""],
+		["# name - return string", "# ", "# + "],
+		["float n = 1.2e-3;", "e-", ""],
+		["float n = 0x1.fp+2;", "p+", ""],
+		[String.raw`string s = "\u{41} check";`, "}", ""],
+	]) {
+		await editor.fill(source);
+		const start = source.indexOf(needle);
+		assert.ok(start >= 0);
+		await editor.evaluate(
+			(node, range) => node.setSelectionRange(...range),
+			[start, start + needle.length],
+		);
+		if (replacement) await editor.pressSequentially(replacement);
+		else await editor.press("Backspace");
+		await assertFreshRendering("edit new syntax in middle");
 	}
 	const multiline = '// check\nstring s = "return";\npublic function main() {}';
 	await editor.fill(multiline);

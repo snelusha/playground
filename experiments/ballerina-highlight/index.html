@@ -8,7 +8,7 @@
 		<style>
 			@font-face {
 				font-family: "Ballerina Highlight";
-				src: url("./BallerinaHighlight-Regular.woff2?v=4") format("woff2");
+				src: url("./BallerinaHighlight-Regular.woff2?v=5") format("woff2");
 				font-style: normal;
 				font-weight: 400;
 				font-display: swap;
@@ -71,30 +71,26 @@
 					<label for="source">main.bal</label>
 					<span>Editable native textarea · No JavaScript</span>
 				</div>
-				<textarea id="source" aria-describedby="limitations" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off">import ballerina/io;
+				<textarea id="source" aria-describedby="limitations" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"># Returns a greeting using `name`.
+#
+# + name - optional name to greet
+# + return - greeting as a string
+public function hello(string? name) returns string {
+    int mask = 0xCAFE;
+    float scale = 1.25e-3;
+    decimal amount = 12.50d;
+    float hexFloat = 0x1.fp+2;
+    string escaped = "Line one\n\u{1F600}";
 
-public function main() {
-    string greeting = "Hello, Ballerina!";
-    int count = 42;
-    boolean ready = true;
-
-    // Keywords here stay gray: public function check return
-    string words = "check return // this is still a string";
-    string escaped = "She said: \"check\"";
-
-    // Longer identifiers must not become keywords.
-    int checkResult2 = count + 1;
-    string functionality = "No JavaScript tokenizer.";
-
-    if ready &amp;&amp; checkResult2 &gt; 0 {
-        io:println(greeting);
-        io:println(words, escaped, functionality);
+    if name !is () {
+        return string `Hello, ${name}! ${scale + 1.0}`;
     }
+    return "Hello, World!";
 }</textarea>
 			</section>
 			<div class="notes" id="limitations">
 				<p><strong>Feasibility prototype.</strong> Try changing a keyword, adding quotes, or starting a // comment or # documentation line. The font supplies the colors; the text remains ordinary, selectable text.</p>
-				<p>ASCII, space-indented, single-line lexical contexts only. Soft wrapping is disabled to reduce shaping-boundary surprises. Templates, XML, regex, rich documentation formatting, Unicode/escaped identifiers, and full numeric syntax are not supported. Browser shaping boundaries can still interrupt context.</p>
+				<p>ASCII, space-indented, same-line contexts only. Templates support two nested template levels and four brace levels per interpolation; exceeding those limits leaves the rest of the line plain. Multiline context, XML/regex-specific rules, and Unicode/escaped identifiers remain unsupported. Soft wrapping is disabled; browser shaping boundaries can still interrupt context.</p>
 			</div>
 			<footer>
 				<a href="./BallerinaHighlight-Regular.woff2" download>Download WOFF2</a>
