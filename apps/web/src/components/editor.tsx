@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
-	AiMagicIcon,
+	BubbleChatIcon,
 	ChevronDown,
 	ChevronUp,
 	CleanIcon,
@@ -37,7 +37,9 @@ import {
 } from "@/components/ui/sidebar";
 
 import { AppSidebar } from "@/components/app-sidebar";
+import { BallerinaMark } from "@/components/ballerina-mark";
 import { CodeEditor } from "@/components/code-editor";
+import { RunKeycap } from "@/components/run-keycap";
 import { TryItPanel } from "@/components/try-it-panel";
 import { VersionCard } from "@/components/version-card";
 import { SettingsDialog } from "@/components/settings-dialog";
@@ -273,9 +275,12 @@ function RightPane({
 	listenerAddresses,
 	testId = "output-pane",
 	drawer,
+	emptyHint,
 }: {
 	listenerAddresses: string[];
 	testId?: string;
+	/** Shown in the output tab while there is no output. */
+	emptyHint?: React.ReactNode;
 	/** Collapsible on every screen size, under the caller's control. */
 	drawer?: { open: boolean; onToggle: () => void };
 }) {
@@ -370,7 +375,7 @@ function RightPane({
 			<Tabs
 				value={activeTab}
 				onValueChange={(value) => setActiveTab(String(value))}
-				className="min-h-0 flex-1 gap-0 overflow-hidden"
+				className="relative min-h-0 flex-1 gap-0 overflow-hidden"
 			>
 				<div
 					className={cn(
@@ -408,11 +413,11 @@ function RightPane({
 								strokeWidth={1.5}
 							/>
 							<span className="text-xs">
-								{outputOpen ? "Minimize" : "Show Pane"}
+								{outputOpen ? "Minimize" : "Show pane"}
 							</span>
 						</Button>
 						<Button
-							className="h-full border-l"
+							className={cn("h-full border-l", !drawer && "px-4")}
 							variant="ghost"
 							onClick={handleClear}
 						>
@@ -421,6 +426,17 @@ function RightPane({
 						</Button>
 					</div>
 				</div>
+				{/* Beside the pane, not in it, so the pane's text stays the program's output. */}
+				{emptyHint && !output && activeTab === "output" && (
+					<div
+						className={cn(
+							"pointer-events-none absolute inset-x-0 top-10 p-4 text-xs text-muted-foreground",
+							!outputOpen && "hidden lg:block",
+						)}
+					>
+						{emptyHint}
+					</div>
+				)}
 				<TabsContent
 					value="output"
 					keepMounted
@@ -455,18 +471,26 @@ function RunButton({
 	onRun,
 	isRunning,
 	onStop,
+	primary = false,
 }: {
 	testId: string;
 	onRun: () => void;
 	isRunning: boolean;
 	onStop: () => void;
+	/** Filled, with the run shortcut; for the toolbar where the shortcut works. */
+	primary?: boolean;
 }) {
 	const activeFile = useActiveFile();
 	const { isReady, progress, error } = useBallerina();
+	const filled = primary && (isRunning || !error);
 	return (
 		<Button
-			className="h-full"
-			variant="ghost"
+			className={cn(
+				"h-full",
+				primary && "px-4",
+				filled && "border-0 hover:bg-primary/90",
+			)}
+			variant={filled ? "default" : "ghost"}
 			data-testid={testId}
 			onClick={isRunning ? onStop : onRun}
 			disabled={
@@ -494,6 +518,7 @@ function RunButton({
 					<span className="min-w-7.5">Stop</span>
 				</>
 			)}
+			{filled && !isRunning && <RunKeycap className="hidden lg:inline-flex" />}
 		</Button>
 	);
 }
@@ -555,7 +580,7 @@ function EditorPane({
 									onClick={onOpenBalBot}
 									disabled={balBotDisabledReason !== null}
 								>
-									<HugeiconsIcon icon={AiMagicIcon} strokeWidth={1.5} />
+									<HugeiconsIcon icon={BubbleChatIcon} strokeWidth={1.5} />
 								</Button>
 							</TooltipTrigger>
 							<TooltipContent>
@@ -565,6 +590,7 @@ function EditorPane({
 					</TooltipProvider>
 					<RunButton
 						testId="run-button"
+						primary
 						onRun={() => void onRun()}
 						isRunning={isRunning}
 						onStop={() => void onStop()}
@@ -642,7 +668,26 @@ function EditorWorkspace({
 			balBotDisabledReason={balBotDisabledReason}
 		/>
 	);
-	const rightPane = <RightPane listenerAddresses={listenerAddresses} />;
+	const activeFile = useActiveFile();
+	const canRun = !!activeFile && getLanguage(activeFile.path) === "ballerina";
+	const rightPane = (
+		<RightPane
+			listenerAddresses={listenerAddresses}
+			emptyHint={
+				!isRunning &&
+				canRun && (
+					<>
+						<span className="hidden lg:inline">
+							Press <RunKeycap /> to run {basename(activeFile.path)}
+						</span>
+						<span className="lg:hidden">
+							Run {basename(activeFile.path)} to see its output
+						</span>
+					</>
+				)
+			}
+		/>
+	);
 
 	if (!isDesktop) {
 		return (
@@ -687,11 +732,14 @@ function EditorWorkspace({
 function EditorHeader() {
 	return (
 		<header className="flex h-16 shrink-0 items-center justify-between border-b px-4">
-			<div className="flex items-center gap-4">
-				<SidebarTrigger className="-ml-1" />
-				<h1 className="text-sm font-medium">Ballerina Playground</h1>
+			<div className="flex min-w-0 items-center gap-2 sm:gap-4">
+				<SidebarTrigger className="-ml-1.5" />
+				<div className="flex min-w-0 items-center gap-2">
+					<BallerinaMark className="hidden h-5 shrink-0 sm:block" />
+					<h1 className="truncate text-sm font-medium">Ballerina Playground</h1>
+				</div>
 			</div>
-			<div className="flex items-center gap-4">
+			<div className="flex shrink-0 items-center gap-4">
 				<VersionCard />
 				<a
 					className="flex items-center gap-2 text-xs text-muted-foreground hover:text-secondary-foreground"

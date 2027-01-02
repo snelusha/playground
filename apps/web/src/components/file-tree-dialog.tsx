@@ -38,56 +38,56 @@ interface FileTreeDialogConfig {
 const FILE_TREE_DIALOG_CONFIG: Record<FileOperationType, FileTreeDialogConfig> =
 	{
 		"new-file": {
-			title: "Create New File",
-			description: "Enter a name for the file.",
+			title: "Create new file",
+			description: "Enter a name for the file",
 			placeholder: "main.bal",
 			alreadyExistsMessage: "A file with this name already exists.",
 		},
 		"new-folder": {
-			title: "Create New Folder",
-			description: "Enter a name for the folder.",
+			title: "Create new folder",
+			description: "Enter a name for the folder",
 			placeholder: "folder_name",
 			alreadyExistsMessage: "A folder with this name already exists.",
 		},
 		"new-package": {
-			title: "Create New Package",
-			description: "Enter a name for the package.",
+			title: "Create new package",
+			description: "Enter a name for the package",
 			placeholder: "package_name",
 			alreadyExistsMessage: "A package with this name already exists.",
 		},
 		"rename-file": {
-			title: "Rename File",
-			description: "Enter a new name for the file.",
+			title: "Rename file",
+			description: "Enter a new name for the file",
 			placeholder: "{{entity}}",
 			alreadyExistsMessage: "A file with this name already exists.",
 		},
 		"rename-folder": {
-			title: "Rename Folder",
-			description: "Enter a new name for the folder.",
+			title: "Rename folder",
+			description: "Enter a new name for the folder",
 			placeholder: "{{entity}}",
 			alreadyExistsMessage: "A folder with this name already exists.",
 		},
 		"delete-file": {
-			title: "Delete File",
+			title: "Delete file",
 			description:
 				"This will permanently delete '{{entity}}'. This action cannot be undone.",
 		},
 		"delete-folder": {
-			title: "Delete Folder",
+			title: "Delete folder",
 			description:
 				"This will permanently delete '{{entity}}'. This action cannot be undone.",
 		},
 		"fork-file": {
-			title: "Fork file to local space",
+			title: "Fork file to Localspace",
 			description:
-				"That file already exists in Local space. Choose another name to fork it there.",
+				"That file already exists in Localspace. Choose another name to fork it there.",
 			placeholder: "{{entity}}",
 			alreadyExistsMessage: "A file with this name already exists.",
 		},
 		"fork-folder": {
-			title: "Fork folder to local space",
+			title: "Fork folder to Localspace",
 			description:
-				"That folder already exists in Local space. Choose another name to fork it there.",
+				"That folder already exists in Localspace. Choose another name to fork it there.",
 			placeholder: "{{entity}}",
 			alreadyExistsMessage: "A folder with this name already exists.",
 		},

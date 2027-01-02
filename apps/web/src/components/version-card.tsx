@@ -43,7 +43,17 @@ function getGitHubUrl(
 	return `https://github.com/${owner}/${repo}/${suffix}`;
 }
 
+/** Splits a Go pseudo-version (v0.7.1-0.<timestamp>-<commit>) for display. */
+function splitVersion(version: string) {
+	const match = /^(v\d+\.\d+\.\d+)-.*\d{14}-([0-9a-f]{12})$/.exec(version);
+	return match
+		? { base: match[1], commit: match[2].slice(0, 7) }
+		: { base: version, commit: null };
+}
+
 export function VersionCard() {
+	const { base, commit } = splitVersion(__BALLERINA_VERSION__);
+
 	const rows: VersionRowProps[] = [
 		{
 			label: "Ballerina Interpreter",
@@ -70,7 +80,8 @@ export function VersionCard() {
 	return (
 		<HoverCard>
 			<HoverCardTrigger className="text-xs text-muted-foreground select-none">
-				{__BALLERINA_VERSION__}
+				{base}
+				{commit && <span className="hidden sm:inline">-{commit}</span>}
 			</HoverCardTrigger>
 			<HoverCardContent
 				className="flex w-full max-w-105 flex-col gap-2 p-3 text-muted-foreground select-none"

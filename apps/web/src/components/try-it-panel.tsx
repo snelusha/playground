@@ -300,7 +300,7 @@ function ResponseSection({ response }: { response: ResponseState }) {
 				<TabsContent value="body" className="mt-0" keepMounted>
 					<pre
 						className={cn(
-							"min-h-24 border p-3 text-xs whitespace-pre-wrap wrap-break-word text-muted-foreground",
+							"min-h-24 border p-3 font-sans text-xs whitespace-pre-wrap wrap-break-word text-muted-foreground",
 							response.error && "text-destructive",
 						)}
 					>
@@ -322,7 +322,7 @@ function ResponseSection({ response }: { response: ResponseState }) {
 								))}
 							</div>
 						) : (
-							"No response headers."
+							"No response headers"
 						)}
 					</div>
 				</TabsContent>
@@ -493,7 +493,7 @@ export const TryItPanel = React.forwardRef<TryItPanelHandle, Props>(
 							disabled={form.formState.isSubmitting}
 						>
 							{form.formState.isSubmitting ? (
-								"[...]"
+								"Sending…"
 							) : (
 								<>
 									<HugeiconsIcon icon={SentIcon} strokeWidth={1.5} />
@@ -546,8 +546,12 @@ export const TryItPanel = React.forwardRef<TryItPanelHandle, Props>(
 						</Field>
 					</TabsContent>
 				</Tabs>
-				<Separator className="-mx-4 w-[calc(100%+2rem)]!" />
-				{!!response && <ResponseSection response={response} />}
+				{response && (
+					<>
+						<Separator className="-mx-4 w-[calc(100%+2rem)]!" />
+						<ResponseSection response={response} />
+					</>
+				)}
 			</form>
 		);
 	},

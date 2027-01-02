@@ -181,6 +181,8 @@ const theme = EditorView.theme({
 		backgroundColor: "var(--background)",
 		border: "none",
 		color: "var(--muted-foreground)",
+		// Matches .cm-content so the numbers share the code's baseline.
+		lineHeight: "180%",
 		userSelect: "none",
 	},
 	".cm-activeLineGutter": {

@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import {
 	Dialog,
 	DialogContent,
-	DialogDescription,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
@@ -25,6 +24,7 @@ import {
 import {
 	Field,
 	FieldContent,
+	FieldDescription,
 	FieldGroup,
 	FieldLabel,
 } from "@/components/ui/field";
@@ -52,7 +52,7 @@ export function SettingsDialog() {
 		clearLocalspace();
 		setConfirmingClear(false);
 		setOpen(false);
-		toast.success("Local space cleared");
+		toast.success("Localspace cleared");
 	}
 
 	return (
@@ -109,11 +109,13 @@ function SettingsContent({
 		<>
 			<DialogHeader>
 				<DialogTitle>Settings</DialogTitle>
-				<DialogDescription>Manage your preferences.</DialogDescription>
 			</DialogHeader>
 
 			<FieldGroup>
-				<Field orientation="responsive">
+				<Field
+					orientation="horizontal"
+					className="has-[>[data-slot=field-content]]:items-center"
+				>
 					<FieldContent>
 						<FieldLabel>Editor mode</FieldLabel>
 					</FieldContent>
@@ -137,9 +139,15 @@ function SettingsContent({
 					</ToggleGroup>
 				</Field>
 
-				<Field orientation="responsive">
+				<Field
+					orientation="horizontal"
+					className="has-[>[data-slot=field-content]]:items-center"
+				>
 					<FieldContent>
-						<FieldLabel>Local Space</FieldLabel>
+						<FieldLabel>Localspace</FieldLabel>
+						<FieldDescription>
+							{hasLocalFiles ? "Files saved in this browser" : "No saved files"}
+						</FieldDescription>
 					</FieldContent>
 					<Button
 						variant="destructive"
@@ -164,9 +172,9 @@ function ClearLocalspaceConfirmation({
 	return (
 		<>
 			<AlertDialogHeader>
-				<AlertDialogTitle>Clear local space?</AlertDialogTitle>
+				<AlertDialogTitle>Clear Localspace?</AlertDialogTitle>
 				<AlertDialogDescription>
-					This deletes all local files saved in this browser.
+					This deletes all local files saved in this browser
 				</AlertDialogDescription>
 			</AlertDialogHeader>
 			<AlertDialogFooter>

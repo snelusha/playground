@@ -160,7 +160,7 @@ function FileTreeFileNode({
 						{shareable && (
 							<DropdownMenuItem onClick={() => void copyShareLink(path)}>
 								<HugeiconsIcon icon={Share08Icon} strokeWidth={1.5} />
-								<span>{pendingPath === path ? "[...]" : "Share"}</span>
+								<span>{pendingPath === path ? "Sharing…" : "Share"}</span>
 							</DropdownMenuItem>
 						)}
 						{isSharedFile && (
@@ -251,10 +251,7 @@ function FileTreeDirNode({
 	};
 
 	return (
-		<Collapsible
-			open={expanded}
-			className="group/collapsible [&[data-state=open]>button>svg:first-child]:rotate-90"
-		>
+		<Collapsible open={expanded} className="group/collapsible">
 			<SidebarMenuItem>
 				<div
 					className={cn(
@@ -269,7 +266,14 @@ function FileTreeDirNode({
 						data-expanded={isExampleDir ? expanded : undefined}
 						onClick={handleToggle}
 					>
-						<HugeiconsIcon icon={ChevronDown} strokeWidth={1.5} />
+						<HugeiconsIcon
+							icon={ChevronDown}
+							strokeWidth={1.5}
+							className={cn(
+								"transition-transform duration-150",
+								!expanded && "-rotate-90",
+							)}
+						/>
 						<HugeiconsIcon icon={FolderIcon} strokeWidth={1.5} />
 						<span className="truncate">{node.name}</span>
 					</SidebarMenuButton>
@@ -293,7 +297,7 @@ function FileTreeDirNode({
 								}}
 							>
 								<HugeiconsIcon icon={File01Icon} strokeWidth={1.5} />
-								<span>New File</span>
+								<span>New file</span>
 							</DropdownMenuItem>
 							<DropdownMenuItem
 								onClick={() => {
@@ -301,7 +305,7 @@ function FileTreeDirNode({
 								}}
 							>
 								<HugeiconsIcon icon={FolderIcon} strokeWidth={1.5} />
-								<span>New Folder</span>
+								<span>New folder</span>
 							</DropdownMenuItem>
 							{!isExampleDir && (
 								<DropdownMenuItem
@@ -320,7 +324,7 @@ function FileTreeDirNode({
 							{shareable && (
 								<DropdownMenuItem onClick={() => void copyShareLink(path)}>
 									<HugeiconsIcon icon={Share08Icon} strokeWidth={1.5} />
-									<span>{pendingPath === path ? "[...]" : "Share"}</span>
+									<span>{pendingPath === path ? "Sharing…" : "Share"}</span>
 								</DropdownMenuItem>
 							)}
 							{isSharedDir && (
@@ -366,7 +370,8 @@ function FileTreeDirNode({
 				</div>
 				{!!node.children.length && (
 					<CollapsibleContent>
-						<SidebarMenuSub className="translate-x-0 mx-0 px-0 pl-3.5">
+						{/* The guide runs under the folder's chevron; a file's icon sits under the folder's icon. */}
+						<SidebarMenuSub className="relative mx-0 translate-x-0 gap-0.5 border-l-0 px-0 pt-0.5 pb-0 pl-6 before:absolute before:inset-y-0 before:left-4 before:w-px before:bg-sidebar-border">
 							{node.children.map((child) => {
 								const childPath = `${path}/${child.name}`;
 								return (
@@ -434,12 +439,10 @@ export function AppSidebar({
 		<FileSelectContext.Provider value={onFileSelect}>
 			<Sidebar {...props}>
 				<SidebarContent>
-					<SidebarGroup data-testid="examples-sidebar">
-						<SidebarGroupLabel className="uppercase">
-							Examples
-						</SidebarGroupLabel>
-						<SidebarGroupContent className="mt-2">
-							<SidebarMenu>
+					<SidebarGroup className="pt-4" data-testid="examples-sidebar">
+						<SidebarGroupLabel>Examples</SidebarGroupLabel>
+						<SidebarGroupContent className="mt-1">
+							<SidebarMenu className="gap-0.5">
 								{exampleEntries.map(({ node, path }) => (
 									<FileTreeNode
 										key={node.name}
@@ -454,9 +457,7 @@ export function AppSidebar({
 					<SidebarSeparator />
 					<SidebarGroup>
 						<div className="flex items-center justify-between">
-							<SidebarGroupLabel className="uppercase">
-								Localspace
-							</SidebarGroupLabel>
+							<SidebarGroupLabel>Localspace</SidebarGroupLabel>
 							<DropdownMenu>
 								<DropdownMenuTrigger
 									render={
@@ -483,13 +484,18 @@ export function AppSidebar({
 										}
 									>
 										<HugeiconsIcon icon={PackageIcon} strokeWidth={1.5} />
-										<span>New Package</span>
+										<span>New package</span>
 									</DropdownMenuItem>
 								</DropdownMenuContent>
 							</DropdownMenu>
 						</div>
-						<SidebarGroupContent className="mt-2">
-							<SidebarMenu>
+						<SidebarGroupContent className="mt-1">
+							{!sharedEntries.length && !localTree.length && (
+								<p className="px-2 text-xs/relaxed text-muted-foreground">
+									Packages you create are saved in this browser
+								</p>
+							)}
+							<SidebarMenu className="gap-0.5">
 								{sharedEntries.map(({ node, path }) => (
 									<FileTreeNode
 										key={`shared:${node.name}`}
